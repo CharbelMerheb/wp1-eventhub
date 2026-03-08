@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>EventHub · Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <script>
+        if (!localStorage.getItem("token")) {
+            window.location.href = "login.html";
+        }
+    </script>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../styles/style.css">
+    <link rel="stylesheet" href="../styles/dashboard.css">
+    <link rel="stylesheet" href="../styles/forms.css">
+</head>
+
+<body data-page="dashboard" class="bg-dark text-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary">
+  <div class="container">
+    <a href="/views/index.html" class="navbar-brand fw-bold text-info">EventHub</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+
+        <li class="nav-item">
+          <a href="/views/events.html" class="nav-link">Events</a>
+        </li>
+
+        <li class="nav-item">
+          <a href="/views/dashboard.html" class="nav-link navDashboard">Dashboard</a>
+        </li>
+
+        <li class="nav-item">
+          <a href="/views/login.html" class="nav-link navLogin">Login</a>
+        </li>
+
+        <li class="nav-item">
+          <a href="/views/register.html" class="nav-link navRegister">Register</a>
+        </li>
+
+        <li class="nav-item">
+          <a href="/views/profile.html" class="nav-link d-none navProfile">Profile</a>
+        </li>
+
+        <li class="nav-item">
+          <a href="#" id="navLogout" class="nav-link text-danger fw-semibold d-none">Logout</a>
+        </li>
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-5">
+    <h2 class="text-center mb-4 fw-bold text-info">My Dashboard</h2>
+
+    <div id="studentSection" class="mb-5 d-none">
+        <h4 class="mb-3 text-info">My Joined Events</h4>
+
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div class="flex-grow-1">
+                <input id="studentSearch" type="text" class="form-control" placeholder="Search by ID, title, or location...">
+            </div>
+
+            <button class="btn btn-outline-info"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#studentFilterPanel">
+                Filters ⚙️
+            </button>
+        </div>
+
+        <div class="collapse mb-3" id="studentFilterPanel">
+            <div class="card card-body bg-dark border-secondary">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label text-info">Category</label>
+                        <select id="studentFilterCategory" class="form-select">
+                            <option value="">All Categories</option>
+                            <option value="Technology">Technology</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Arts">Arts</option>
+                            <option value="Education">Education</option>
+                            <option value="Business">Business</option>
+                            <option value="Health">Health</option>
+                            <option value="Science">Science</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label text-info">Date</label>
+                        <input type="date" id="studentFilterDate" class="form-control">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label text-info">Time</label>
+                        <div class="input-group">
+                            <input type="time" id="studentFilterTime" class="form-control">
+                            <button id="studentClearTimeBtn" class="btn btn-outline-secondary" type="button">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-info">Location</label>
+                        <input type="text" id="studentFilterLocation" class="form-control" placeholder="Enter location">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label text-info">Minimum Capacity</label>
+                        <input type="number" id="studentFilterCapacity" min="1" class="form-control" placeholder="Capacity ≥">
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button id="studentClearAllBtn" type="button" class="btn btn-outline-light w-100">
+                            Clear All
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div id="joinedList" class="row g-4"></div>
+
+        <nav aria-label="Joined events pagination">
+            <ul id="studentPagination" class="pagination justify-content-center mt-4"></ul>
+        </nav>
+    </div>
+
+    <div id="organizerSection" class="mb-5 d-none">
+        <h4 class="mb-3 text-info">My Created Events</h4>
+
+        <form id="createEventForm" class="row g-3 mb-4 section-panel" enctype="multipart/form-data">
+
+            <div class="col-md-6">
+                <label class="form-label">Event Title</label>
+                <input type="text" id="title" name="title" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Location</label>
+                <input type="text" id="location" name="location" class="form-control" required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Date</label>
+                <input type="date" id="date" name="date" class="form-control" required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Time</label>
+                <div class="input-group">
+                    <input type="time" id="time" name="time" class="form-control" required>
+                    <button id="clearTimeOrg" type="button" class="btn btn-outline-secondary">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Capacity</label>
+                <input type="number" id="capacity" name="capacity" class="form-control" min="1" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Category</label>
+                <select id="category" name="category" class="form-select" required>
+                    <option value="">Select Category</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Arts">Arts</option>
+                    <option value="Education">Education</option>
+                    <option value="Business">Business</option>
+                    <option value="Health">Health</option>
+                    <option value="Science">Science</option>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Event Image (optional)</label>
+                <input type="file" id="eventImage" name="image" class="form-control">
+            </div>
+
+            <div class="col-12 d-grid">
+                <button class="btn btn-info" type="submit">Create Event</button>
+            </div>
+        </form>
+
+        <div class="section-panel">
+            <h5 class="mb-3 text-info">My Events List</h5>
+
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div class="flex-grow-1">
+                    <input id="orgSearch" type="text" class="form-control" placeholder="Search by ID, title, or location...">
+                </div>
+
+                <button class="btn btn-outline-info"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#orgFilterPanel">
+                    Filters ⚙️
+                </button>
+            </div>
+            <div class="collapse mb-3" id="orgFilterPanel">
+                <div class="card card-body bg-dark border-secondary">
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label text-info">Category</label>
+                            <select id="orgFilterCategory" class="form-select">
+                                <option value="">All Categories</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Arts">Arts</option>
+                                <option value="Education">Education</option>
+                                <option value="Business">Business</option>
+                                <option value="Health">Health</option>
+                                <option value="Science">Science</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label text-info">Date</label>
+                            <input type="date" id="orgFilterDate" class="form-control">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label text-info">Time</label>
+                            <div class="input-group">
+                                <input type="time" id="orgFilterTime" class="form-control">
+                                <button id="orgClearTimeBtn" class="btn btn-outline-secondary" type="button">
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-info">Location</label>
+                            <input type="text" id="orgFilterLocation" class="form-control" placeholder="Enter location">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label text-info">Minimum Capacity</label>
+                            <input type="number" id="orgFilterCapacity" min="1" class="form-control" placeholder="Capacity ≥">
+                        </div>
+
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button id="orgClearAllBtn" type="button" class="btn btn-outline-light w-100">
+                                Clear All
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-dark table-striped align-middle text-center">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Location</th>
+                            <th>Capacity</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="createdEventsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminSection" class="mb-5 d-none">
+
+        <h3 class="mb-4 text-info">Admin Panel</h3>
+
+        <div class="section-panel mb-5">
+
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h4 class="text-info mb-0">Users</h4>
+                <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#createUserModal">+ Create User</button>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div class="flex-grow-1">
+                    <input id="userSearch" type="text" class="form-control" placeholder="Search by ID, name, or email...">
+                </div>
+
+                <button class="btn btn-outline-info"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#userFilterPanel">
+                    Filters ⚙️
+                </button>
+            </div>
+
+            <div class="collapse mb-3" id="userFilterPanel">
+                <div class="card card-body bg-dark border-secondary">
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label text-info">Role</label>
+                            <select id="userFilterRole" class="form-select">
+                                <option value="">All Roles</option>
+                                <option value="student">Student</option>
+                                <option value="organizer">Organizer</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button id="userClearAllBtn" type="button" class="btn btn-outline-light w-100">
+                                Clear All
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-3">
+                <table class="table table-dark table-striped text-center align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUsersBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section-panel mb-5">
+
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h4 class="text-info mb-0">All Events</h4>
+                <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#adminCreateEventModal">+ Create Event</button>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div class="flex-grow-1">
+                    <input id="adminEventSearch" type="text" class="form-control" placeholder="Search by ID, title, or location...">
+                </div>
+
+                <button class="btn btn-outline-info"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#adminEventFilterPanel">
+                    Filters ⚙️
+                </button>
+            </div>
+
+            <div class="collapse mb-3" id="adminEventFilterPanel">
+                <div class="card card-body bg-dark border-secondary">
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label text-info">Category</label>
+                            <select id="adminEventFilterCategory" class="form-select">
+                                <option value="">All Categories</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Arts">Arts</option>
+                                <option value="Education">Education</option>
+                                <option value="Business">Business</option>
+                                <option value="Health">Health</option>
+                                <option value="Science">Science</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label text-info">Date</label>
+                            <input type="date" id="adminEventFilterDate" class="form-control">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label text-info">Time</label>
+                            <div class="input-group">
+                                <input type="time" id="adminEventFilterTime" class="form-control">
+                                <button id="adminEventClearTimeBtn" class="btn btn-outline-secondary" type="button">
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-info">Location</label>
+                            <input type="text" id="adminEventFilterLocation" class="form-control" placeholder="Enter location">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label text-info">Minimum Capacity</label>
+                            <input type="number" id="adminEventFilterCapacity" min="1" class="form-control" placeholder="Capacity ≥">
+                        </div>
+
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button id="adminEventClearAllBtn" type="button" class="btn btn-outline-light w-100">
+                                Clear All
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-3">
+                <table class="table table-dark table-striped text-center align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Location</th>
+                            <th>Capacity</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminEventsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+
+<div class="modal fade" id="editEventModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark text-light">
+
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title">Edit Event</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="editEventId">
+
+        <label class="form-label">Title</label>
+        <input type="text" id="editTitle" class="form-control mb-3">
+
+        <label class="form-label">Category</label>
+        <select id="editCategory" class="form-select mb-3">
+            <option value="Technology">Technology</option>
+            <option value="Sports">Sports</option>
+            <option value="Arts">Arts</option>
+            <option value="Education">Education</option>
+            <option value="Business">Business</option>
+            <option value="Health">Health</option>
+            <option value="Science">Science</option>
+        </select>
+
+        <label class="form-label">Date</label>
+        <input type="datetime-local" id="editDate" class="form-control mb-3">
+
+        <label class="form-label">Location</label>
+        <input type="text" id="editLocation" class="form-control mb-3">
+
+        <label class="form-label">Capacity</label>
+        <input type="number" id="editCapacity" class="form-control mb-3">
+      </div>
+
+      <div class="modal-footer border-secondary">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-info" onclick="saveEventEdits()">Save</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="createUserModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark text-light">
+
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title">Create User</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <input id="newUserName" class="form-control mb-3" placeholder="Name">
+        <input id="newUserEmail" type="email" class="form-control mb-3" placeholder="Email">
+        <input id="newUserPassword" type="password" class="form-control mb-3" placeholder="Password">
+
+        <select id="newUserRole" class="form-select">
+          <option value="student">Student</option>
+          <option value="organizer">Organizer</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+
+      <div class="modal-footer border-secondary">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-info" onclick="createUser()">Create</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="editUserModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark text-light">
+
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title">Edit User</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="editUserId">
+
+        <label class="form-label">Name</label>
+        <input type="text" id="editUserName" class="form-control mb-3">
+
+        <label class="form-label">Email</label>
+        <input type="email" id="editUserEmail" class="form-control mb-3">
+
+        <label class="form-label">Role</label>
+        <select id="editUserRole" class="form-select mb-3">
+            <option value="student">Student</option>
+            <option value="organizer">Organizer</option>
+            <option value="admin">Admin</option>
+        </select>
+      </div>
+
+      <div class="modal-footer border-secondary">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-info" onclick="saveUserEdits()">Save Changes</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="adminCreateEventModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark text-light">
+
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title">Create Event</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <input id="adminEventTitle" class="form-control mb-3" placeholder="Title">
+
+        <select id="adminEventCategory" class="form-select mb-3">
+            <option value="Technology">Technology</option>
+            <option value="Sports">Sports</option>
+            <option value="Arts">Arts</option>
+            <option value="Education">Education</option>
+            <option value="Business">Business</option>
+            <option value="Health">Health</option>
+            <option value="Science">Science</option>
+        </select>
+
+        <input id="adminEventDate" type="datetime-local" class="form-control mb-3">
+        <input id="adminEventLocation" class="form-control mb-3" placeholder="Location">
+        <input id="adminEventCapacity" type="number" min="1" class="form-control mb-3" placeholder="Capacity">
+
+        <label class="form-label">Event Image (optional)</label>
+        <input id="adminEventImage" type="file" class="form-control mb-3">
+
+      </div>
+
+      <div class="modal-footer border-secondary">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-info" onclick="adminCreateEvent()">Create</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer class="text-center mt-auto py-3 border-top border-secondary">
+    <small class="text-muted">© 2025 EventHub | All rights reserved</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/scripts/main.js"></script>
+<script src="/scripts/dashboard.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,97 @@
+h4 {
+    color: #00bfff;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+}
+
+.table {
+    color: #e9eef5;
+    border-color: rgba(255, 255, 255, 0.05);
+}
+
+    .table th {
+        color: #00bfff;
+    }
+
+.table-dark th,
+.table-dark td {
+    background-color: #182235 !important;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.table-responsive {
+    border-radius: 0.6rem;
+    overflow: hidden;
+}
+
+#joinedList .card {
+    background: #15213a;
+}
+
+#detailsCard {
+    background: #121a2c;
+    border: 1px solid #1f2b40;
+    border-radius: 12px;
+    padding: 2rem;
+    color: #dce4f0;
+    max-width: 600px;
+    margin: 2rem auto;
+    box-shadow: 0 0 15px rgba(0, 191, 255, 0.15);
+    animation: fadeIn 0.25s ease-out;
+}
+
+#detailsCard p b {
+    color: #00bfff;
+}
+
+#detailsCard img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border: 3px solid #00bfff;
+    border-radius: 50%;
+    margin-bottom: 1rem;
+}
+
+#detailsCard p {
+    margin-bottom: 0.5rem;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+#detailsCard {
+    background: #121a2c;
+    border: 1px solid #1f2b40;
+    border-radius: 12px;
+    padding: 2rem;
+    color: #dce4f0;
+    max-width: 600px;
+    margin: 2rem auto;
+    box-shadow: 0 0 15px rgba(0, 191, 255, 0.15);
+    animation: fadeIn 0.25s ease-out;
+}
+
+#detailsCard p b {
+    color: #00bfff;
+}
+
+#detailsCard img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border: 3px solid #00bfff;
+    border-radius: 50%;
+    margin-bottom: 1rem;
+}
+
+#detailsCard p {
+    margin-bottom: 0.5rem;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}

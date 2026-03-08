@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# env
+.env
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+.vs/
+
+# uploads (keep folders with .gitkeep)
+PL/uploads/events/*
+PL/uploads/users/*
+!PL/uploads/events/.gitkeep
+!PL/uploads/users/.gitkeep
