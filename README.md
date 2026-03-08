@@ -23,9 +23,3 @@ It provides a REST API + a simple frontend (HTML/CSS/JS) for managing events and
 - `DAL/` : database connection + data access
 - `PL/`  : frontend (views, scripts, styles, assets)
 - `server.js` : app entry point
-
-## Setup (Local)
-
-### 1) Install dependencies
-```bash
-npm install
